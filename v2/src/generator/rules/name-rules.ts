@@ -212,6 +212,7 @@ export const NAME_RULES: readonly NameRule[] = [
     id: "zip",
     targets: STRING,
     compact: ["zip", "zipcode", "postalcode", "postcode"],
+    last: "zip",
     priority: 10,
     generate: (_ctx, rng) => zip(rng),
   },
@@ -238,6 +239,12 @@ export const NAME_RULES: readonly NameRule[] = [
     targets: STRING,
     all: ["url"],
     compact: ["url", "website", "homepage", "link"],
+    generate: (_ctx, rng) => url(rng),
+  },
+  {
+    id: "image-url",
+    targets: STRING,
+    any: ["image", "images", "photo", "photos", "picture", "pictures", "avatar", "thumbnail"],
     generate: (_ctx, rng) => url(rng),
   },
   {
@@ -323,6 +330,7 @@ export const NAME_RULES: readonly NameRule[] = [
     id: "sku",
     targets: STRING,
     compact: ["sku", "productcode"],
+    last: "sku",
     generate: (_ctx, rng) => `SKU-${rng.digits(6)}`,
   },
   {
@@ -446,6 +454,7 @@ export const NAME_RULES: readonly NameRule[] = [
     id: "timestamp",
     targets: ["number", "integer", "string", "date", "any"],
     compact: ["timestamp", "unixtimestamp"],
+    last: "timestamp",
     generate: (ctx, rng) => {
       if (ctx.type === "date") return dateISO(rng);
       return numeric(ctx, rng.int(1_600_000_000, 1_800_000_000));

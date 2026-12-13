@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { generateMock, stringifyOrdered, toPlain } from "../src/index.js";
-import { PRODUCT_ADJECTIVES, PRODUCT_NOUNS } from "../src/generator/data.js";
+import {
+  FIRST_NAMES,
+  PRODUCT_ADJECTIVES,
+  PRODUCT_NOUNS,
+} from "../src/generator/data.js";
 
 interface GeneratedUser {
   id: unknown;
@@ -99,6 +103,30 @@ describe("generator", () => {
     for (const user of present.values) {
       expect("age" in user).toBe(true);
       expect(typeof user.nickname).toBe("string");
+    }
+  });
+
+  it("matches rules through compact aliases and suffix tokens", async () => {
+    const result = await generateMock({
+      interface: `interface Aliases {
+        fname: string;
+        zipCode: string;
+        productSku: string;
+        imageUrl: string;
+        createdTimestamp: number;
+      }`,
+      count: 5,
+      language: "typescript",
+      seed: 21,
+    });
+    const values = toPlain(result.data) as Array<Record<string, unknown>>;
+    for (const value of values) {
+      expect(FIRST_NAMES).toContain(value.fname as never);
+      expect(value.zipCode).toMatch(/^\d{5}$/);
+      expect(value.productSku).toMatch(/^SKU-\d{6}$/);
+      expect(value.imageUrl).toMatch(/^https:\/\//);
+      expect(value.createdTimestamp).toBeGreaterThanOrEqual(1_600_000_000);
+      expect(value.createdTimestamp).toBeLessThanOrEqual(1_800_000_000);
     }
   });
 

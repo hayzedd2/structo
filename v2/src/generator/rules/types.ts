@@ -47,7 +47,11 @@ export function tokenizeFieldName(name: string): { tokens: string[]; compact: st
 
 /**
  * Returns a score when the rule matches, or null when it does not.
- * Specificity is driven by how many name constraints matched.
+ *
+ * The individual matchers are alternatives, not requirements: `firstName`
+ * matches the first-name rule through `all`, while `fname` matches the same
+ * rule through `compact`. The strongest matching alternative determines the
+ * score, and `priority` breaks ties between different rules.
  */
 export function scoreRule(
   rule: NameRule,
@@ -55,38 +59,29 @@ export function scoreRule(
 ): number | null {
   if (!rule.targets.includes(ctx.type)) return null;
 
-  let score = 0;
-  let matched = false;
-  let constrained = false;
+  let best: number | null = null;
+  const consider = (score: number): void => {
+    if (best === null || score > best) best = score;
+  };
 
   if (rule.all && rule.all.length > 0) {
-    constrained = true;
-    if (!rule.all.every((token) => ctx.tokens.includes(token))) return null;
-    score += rule.all.length * 30;
-    matched = true;
+    if (rule.all.every((token) => ctx.tokens.includes(token))) {
+      consider(rule.all.length * 30);
+    }
   }
 
   if (rule.compact && rule.compact.length > 0) {
-    constrained = true;
-    if (!rule.compact.includes(ctx.compact)) return null;
-    score += 60;
-    matched = true;
+    if (rule.compact.includes(ctx.compact)) consider(60);
   }
 
   if (rule.last) {
-    constrained = true;
-    if (ctx.tokens[ctx.tokens.length - 1] !== rule.last) return null;
-    score += 15;
-    matched = true;
+    if (ctx.tokens[ctx.tokens.length - 1] === rule.last) consider(15);
   }
 
   if (rule.any && rule.any.length > 0) {
-    constrained = true;
-    if (!rule.any.some((token) => ctx.tokens.includes(token))) return null;
-    score += 10;
-    matched = true;
+    if (rule.any.some((token) => ctx.tokens.includes(token))) consider(10);
   }
 
-  if (!constrained || !matched) return null;
-  return score + (rule.priority ?? 0);
+  if (best === null) return null;
+  return best + (rule.priority ?? 0);
 }
