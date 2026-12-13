@@ -1,0 +1,40 @@
+{
+  "name": "@structo/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Language-agnostic mock data generator core for Structo",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && mkdir -p dist/parsers/go/wasm && cp src/parsers/go/wasm/tree-sitter-go.wasm dist/parsers/go/wasm/",
+    "sync:frontend": "node scripts/sync-frontend.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "spike:ts": "tsx spike/typescript-parse.ts",
+    "spike:go": "tsx spike/go-parse.ts",
+    "dev": "tsx src/dev/server.ts"
+  },
+  "dependencies": {
+    "typescript": "5.9.3",
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "vitest": "2.1.9"
+  }
+}
